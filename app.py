@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Convert the sports live-TV JSON feed into an XMLTV guide for Jellyfin.
 
+v3.1: programmes now carry an <icon> so Jellyfin shows artwork on program cards.
 v3: matches feed games to ESPN's scoreboard by the two team nicknames, in
 either order, so feed entries with home/away swapped still get real times.
 """
@@ -80,7 +81,7 @@ class Guide:
         self.programmes = []
         self._seen = set()
 
-    def add(self, ch_id, name, logo, start, stop, title, desc, category):
+    def add(self, ch_id, name, logo, start, stop, title, desc, category, prog_logo=None):
         if not ch_id or ch_id == "None" or ch_id in self._seen:
             return
         self._seen.add(ch_id)
@@ -98,6 +99,10 @@ class Guide:
         ET.SubElement(prog, "title", {"lang": "en"}).text = title
         ET.SubElement(prog, "desc", {"lang": "en"}).text = desc
         ET.SubElement(prog, "category", {"lang": "en"}).text = category
+        # Jellyfin's program cards use the programme's own icon, not the channel's.
+        icon = prog_logo or logo
+        if icon:
+            ET.SubElement(prog, "icon", {"src": icon})
         self.programmes.append(prog)
 
 
